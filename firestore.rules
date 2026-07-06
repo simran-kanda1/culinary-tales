@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function hasProfile() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function isAdmin() {
+      return hasProfile() && userDoc().data.role == 'admin';
+    }
+    function isKitchen() {
+      return hasProfile() && userDoc().data.role == 'kitchen';
+    }
+    function isDriver() {
+      return hasProfile() && userDoc().data.role == 'driver';
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.email == request.auth.token.email
+        && (
+          request.resource.data.role == 'customer'
+          || (
+            request.resource.data.role == 'admin'
+            && request.auth.token.email == 'admin@culinarytales.ca'
+          )
+          || (
+            request.resource.data.role == 'kitchen'
+            && request.auth.token.email == 'kitchen@culinarytales.ca'
+          )
+          || request.resource.data.role == 'driver'
+        );
+      allow update: if isAdmin()
+        || (isOwner(userId) && request.resource.data.role == resource.data.role);
+    }
+
+    match /menus/{menuId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin()
+        || isKitchen()
+        || isDriver()
+        || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.customerId == request.auth.uid;
+      allow update, delete: if isAdmin() || isDriver();
+    }
+
+    match /cateringInquiries/{id} {
+      allow create: if true;
+      allow read, update: if isAdmin();
+    }
+
+    match /broadcasts/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /menuFlyers/{kind} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /flyerArchive/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /transactions/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

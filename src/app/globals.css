@@ -1,26 +1,153 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/* Culinary Tales — menu flyer blues + clean white site */
 :root {
+  --brand-blue: #4a6fa5;
+  --brand-blue-dark: #3d5a9b;
+  --brand-blue-light: #e8eef6;
+  --brand-blue-muted: #6b8cb8;
+  --brand-marble: #f7f6f3;
+  --brand-ink: #1c2430;
+  --brand-warm: #b84a4a;
+
+  --cream: var(--brand-marble);
+  --ink: var(--brand-ink);
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: var(--brand-ink);
+  --card: #ffffff;
+  --card-foreground: var(--brand-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-blue);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-blue-light);
+  --secondary-foreground: var(--brand-blue-dark);
+  --muted: #f1f3f6;
+  --muted-foreground: #5c6573;
+  --accent: #eef3fa;
+  --accent-foreground: var(--brand-blue-dark);
+  --destructive: var(--brand-warm);
+  --border: #dde3ec;
+  --input: #dde3ec;
+  --ring: var(--brand-blue);
+  --radius: 0.5rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-dark: var(--brand-blue-dark);
+  --color-brand-blue-light: var(--brand-blue-light);
+  --color-brand-marble: var(--brand-marble);
+  --color-brand-warm: var(--brand-warm);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight text-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Flyer-style blue banner strip */
+@layer components {
+  .ct-menu-banner {
+    @apply bg-primary px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.12em] text-primary-foreground;
+  }
+
+  .ct-marble-section {
+    background: linear-gradient(180deg, var(--brand-marble) 0%, #ffffff 100%);
+  }
+
+  .ct-card {
+    @apply rounded-xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md;
+  }
+
+  .ct-brand-wordmark {
+    @apply text-lg font-medium italic leading-none tracking-tight text-foreground;
+  }
+
+  .ct-brand-sub {
+    @apply text-[10px] font-semibold uppercase tracking-[0.2em] text-primary;
+  }
+}
+
+/* Google Places autocomplete dropdown above sticky checkout */
+.pac-container {
+  z-index: 10000 !important;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgb(28 36 48 / 12);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Google PlaceAutocompleteElement — match checkout inputs */
+.place-autocomplete-wrapper {
+  margin-top: 0.375rem;
+  width: 100%;
+}
+
+.place-autocomplete-wrapper gmp-place-autocomplete,
+.place-autocomplete-host {
+  width: 100%;
+  color-scheme: light;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  .admin-no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .order-print-card {
+    break-inside: avoid;
+    border: 1px solid #ccc !important;
+    margin-bottom: 1rem;
+  }
 }

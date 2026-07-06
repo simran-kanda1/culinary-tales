@@ -32,6 +32,13 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# Firebase / Google service account keys — never commit
+*-firebase-adminsdk-*.json
+service-account*.json
+firebase-service-account.json
+google-services.json
 
 # vercel
 .vercel
