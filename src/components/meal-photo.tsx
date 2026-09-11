@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { resolveMealImageSrc } from "@/lib/meal-image";
+import { mealImageProxyUrl, stockMealImageUrl } from "@/lib/meal-image";
 
 type MealPhotoProps = {
   imagePrompt: string;
@@ -21,24 +21,15 @@ export function MealPhoto({
   className = "",
   priority = false,
 }: MealPhotoProps) {
-  const [failed, setFailed] = useState(false);
-  const src = resolveMealImageSrc({
-    id: seedKey,
-    imagePrompt,
-    imageUrl: failed ? undefined : imageUrl,
-  });
+  // 0 = stored url, 1 = proxy, 2 = stock
+  const [stage, setStage] = useState(0);
 
-  if (failed) {
-    return (
-      <div
-        className={`flex items-center justify-center bg-brand-blue-light text-center text-xs font-medium text-brand-blue-dark ${className}`}
-        role="img"
-        aria-label={alt}
-      >
-        Photo loading…
-      </div>
-    );
-  }
+  const src =
+    stage === 0 && imageUrl?.trim()
+      ? imageUrl.trim()
+      : stage <= 1
+        ? mealImageProxyUrl(seedKey, imagePrompt || "Indian home-style curry plate")
+        : stockMealImageUrl(seedKey, imagePrompt);
 
   return (
     <Image
@@ -49,7 +40,7 @@ export function MealPhoto({
       className={`object-cover ${className}`}
       priority={priority}
       unoptimized
-      onError={() => setFailed(true)}
+      onError={() => setStage((s) => Math.min(s + 1, 2))}
     />
   );
 }

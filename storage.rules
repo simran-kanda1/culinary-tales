@@ -15,6 +15,11 @@ service firebase.storage {
       allow write: if isAdmin();
     }
 
+    match /menu/library/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /broadcasts/{date}/{fileName} {
       allow read: if true;
       allow write: if isAdmin();

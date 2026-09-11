@@ -88,5 +88,21 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if isAdmin();
     }
+
+    match /messagingContacts/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /messagingMessages/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /messagingTags/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /whatsappOrderDrafts/{id} {
+      allow read, write: if isAdmin();
+    }
   }
 }

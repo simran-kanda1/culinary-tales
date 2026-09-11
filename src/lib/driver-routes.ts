@@ -1,6 +1,7 @@
 import type { DeliveryZone, Order, User } from "@/lib/types";
 import { isOrderActiveForKitchen } from "@/lib/order-approval";
-import { splitOrdersForDrivers, type DriverSlot } from "@/lib/route-split";
+import { orderBalanceDueCents } from "@/lib/order-payments";
+import { splitOrdersForDrivers, routeSortKey } from "@/lib/route-split";
 import { zoneLabelFor } from "@/lib/delivery-zones";
 import { describeSideLine } from "@/lib/sides";
 
@@ -75,7 +76,7 @@ export function buildDeliveryStops(orders: Order[]): DeliveryStop[] {
   }
 
   const sorted = [...orders].sort((a, b) =>
-    (a.deliveryAddress ?? "").localeCompare(b.deliveryAddress ?? ""),
+    routeSortKey(a.deliveryAddress).localeCompare(routeSortKey(b.deliveryAddress)),
   );
   const seen = new Set<string>();
   const stops: DeliveryStop[] = [];
@@ -146,4 +147,32 @@ export function buildDriverRouteMessage(
 export function driverPlatformUrl(path = "/admin/driver"): string {
   if (typeof window !== "undefined") return `${window.location.origin}${path}`;
   return path;
+}
+
+/** Google Maps directions deep link for a stop address */
+export function mapsNavigateUrl(address: string): string {
+  const q = encodeURIComponent(address.trim());
+  return `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving`;
+}
+
+export function stopBalanceDueCents(stop: DeliveryStop): number {
+  return stop.orders.reduce((sum, o) => sum + orderBalanceDueCents(o), 0);
+}
+
+export function stopHasCashAtDoor(stop: DeliveryStop): boolean {
+  return stop.orders.some(
+    (o) => o.paymentMethod === "door" && orderBalanceDueCents(o) > 0,
+  );
+}
+
+export function stopDeliveryNotes(stop: DeliveryStop): string | null {
+  const notes = stop.orders
+    .map((o) => o.notes?.trim())
+    .filter((n): n is string => !!n && n.length > 0);
+  if (notes.length === 0) return null;
+  return notes.join(" · ");
+}
+
+export function nextIncompleteStop(stops: DeliveryStop[]): DeliveryStop | null {
+  return stops.find((s) => !s.completed) ?? null;
 }

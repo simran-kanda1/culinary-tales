@@ -39,6 +39,8 @@ export async function generateAndStoreMenuFlyer(
           description: m.description,
           priceCents: m.priceCents,
           tags: m.tags,
+          imageUrl: m.imageUrl,
+          compareAtCents: m.compareAtCents,
         })),
         variant: options?.variant ?? "menu",
         weekLabel: options?.weekLabel,

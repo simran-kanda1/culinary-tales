@@ -14,6 +14,11 @@ export {
   UNASSIGNED_ZONE_ID,
   normalizeDeliveryZones,
   newRouteId,
+  formatDeliveryFeeSummary,
+  coordsForCityName,
+  zoneColorForIndex,
+  ZONE_COLOR_PALETTE,
+  GTA_CITY_COORDS,
 } from "@/lib/delivery-zone-config";
 
 export function normalizeCityKey(city: string): string {
@@ -36,6 +41,7 @@ export function resolveZoneForCity(
 
   for (const zone of zones) {
     if (zone.id === UNASSIGNED_ZONE_ID) continue;
+    if (zone.enabled === false) continue;
     for (const name of enabledCityNames(zone.cities ?? [])) {
       const cityKey = normalizeCityKey(name);
       if (key === cityKey || key.includes(cityKey) || cityKey.includes(key)) {

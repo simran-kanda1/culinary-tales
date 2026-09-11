@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { Building2, Heart, PartyPopper, Users } from "lucide-react";
 import { submitCateringInquiry } from "@/lib/firestore-db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
+const CATEGORIES = [
+  { icon: Building2, label: "Corporate" },
+  { icon: Users, label: "Family" },
+  { icon: PartyPopper, label: "Weddings" },
+  { icon: Heart, label: "Office" },
+];
 
 export default function CateringPage() {
   const [name, setName] = useState("");
@@ -52,24 +53,33 @@ export default function CateringPage() {
   };
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-        Catering
-      </p>
-      <h1 className="mt-2 font-display text-4xl font-semibold text-foreground">
-        Event & party catering
-      </h1>
-      <p className="mt-4 text-muted-foreground">
-        Tell us about your event. We will call or email with a custom quote.
-      </p>
+    <div className="ct-marble-section min-h-screen">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Catering</p>
+        <h1 className="mt-3 font-display text-4xl font-medium sm:text-5xl">
+          Event &amp; party catering
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+          Tell us about your event. We will call or email with a custom quote.
+        </p>
 
-      <Card className="mt-10 border-border/80 bg-card/50">
-        <CardHeader>
-          <CardTitle className="font-display text-xl">Inquiry form</CardTitle>
-          <CardDescription>Submitted inquiries appear in the admin console.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={onSubmit} className="space-y-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-4">
+          {CATEGORIES.map((c) => (
+            <div
+              key={c.label}
+              className="flex flex-col items-center gap-2 rounded-xl border border-border/70 bg-white px-4 py-6 text-center"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <c.icon className="size-5" strokeWidth={1.6} />
+              </span>
+              <p className="text-sm font-semibold">{c.label}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12 max-w-xl">
+          <h2 className="font-display text-2xl font-medium">Request a quote</h2>
+          <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Contact name</Label>
               <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -138,12 +148,12 @@ export default function CateringPage() {
                 Could not submit. Check your connection or try again later.
               </p>
             ) : null}
-            <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Sending…" : "Send inquiry"}
+            <Button type="submit" size="lg" disabled={busy}>
+              {busy ? "Sending…" : "Request a Quote"}
             </Button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

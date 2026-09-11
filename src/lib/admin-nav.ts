@@ -11,6 +11,7 @@ import {
   MapPin,
   ExternalLink,
   Route,
+  MessageCircle,
 } from "lucide-react";
 import type { UserRole } from "@/lib/types";
 
@@ -51,13 +52,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
   {
     href: "/admin/delivery-zones",
     label: "Delivery zones",
-    description: "Cities per route — auto-assigned at checkout",
+    description: "Manage areas, fees, days & map coverage",
     icon: MapPin,
   },
   {
     href: "/admin/delivery",
     label: "Delivery day",
-    description: "Two-driver route split & pay-at-door",
+    description: "Route map, A/B split & pay-at-door",
     icon: Truck,
   },
   {
@@ -78,6 +79,12 @@ export const ADMIN_NAV: AdminNavItem[] = [
     description: "SMS previews & menu flyers",
     icon: Megaphone,
   },
+  {
+    href: "/admin/messages",
+    label: "Messages",
+    description: "WhatsApp inbox, tags & automations",
+    icon: MessageCircle,
+  },
 ];
 
 export const KITCHEN_NAV: AdminNavItem[] = [
@@ -94,7 +101,7 @@ export const DRIVER_NAV: AdminNavItem[] = [
   {
     href: "/admin/driver",
     label: "My route",
-    description: "Today's stops & delivery checkoffs",
+    description: "Next stop, navigate & mark delivered",
     icon: Route,
     exact: true,
   },

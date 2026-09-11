@@ -18,7 +18,6 @@ export const KITCHEN_CUSTOMIZATIONS = [
   "naan",
   "mani",
   "3pc mani",
-  "rotla",
   "paratha",
   "bread",
   "white meat",

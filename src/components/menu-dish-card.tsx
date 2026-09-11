@@ -4,14 +4,12 @@ import type { MenuItem } from "@/lib/types";
 import { formatMoney } from "@/lib/money";
 import { MealPhoto } from "@/components/meal-photo";
 import { ButtonLink } from "@/components/ui/button";
-import { getSubstitutionOptions } from "@/lib/substitutions";
 import { mealComponentLabel } from "@/lib/meal-components";
 
 type MenuDishCardProps = {
   item: MenuItem;
   priorityImage?: boolean;
   variant?: "weekly" | "flash";
-  /** grid = two-column menu cards; list = full-width horizontal row */
   layout?: "grid" | "list";
 };
 
@@ -21,19 +19,19 @@ export function MenuDishCard({
   variant = "weekly",
   layout = "list",
 }: MenuDishCardProps) {
-  const substitutions = variant === "weekly" ? getSubstitutionOptions(item) : [];
+  const includes = (item.includedComponentIds ?? [])
+    .map((id) => mealComponentLabel(id))
+    .filter(Boolean);
   const isGrid = layout === "grid";
 
   return (
-    <article
-      className={`overflow-hidden rounded-lg border border-border bg-white shadow-sm transition-shadow hover:shadow-md ${isGrid ? "flex h-full flex-col" : ""}`}
-    >
-      <div className={isGrid ? "flex h-full flex-col" : "flex flex-col sm:flex-row"}>
+    <article className="overflow-hidden rounded-xl border border-border/80 bg-white shadow-[0_1px_3px_rgb(0_43_91_/0.04)] transition hover:shadow-[0_4px_16px_rgb(0_43_91_/0.08)]">
+      <div className={isGrid ? "flex h-full flex-col" : "flex flex-col sm:flex-row sm:items-center"}>
         <div
           className={
             isGrid
-              ? "relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-brand-blue-light/20"
-              : "relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-brand-blue-light/20 sm:aspect-auto sm:h-auto sm:w-44 md:w-52"
+              ? "relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-muted"
+              : "relative aspect-square w-full shrink-0 overflow-hidden bg-muted sm:h-28 sm:w-28 sm:rounded-none md:h-32 md:w-32"
           }
         >
           <MealPhoto
@@ -45,84 +43,39 @@ export function MenuDishCard({
             className="object-cover"
           />
           {variant === "flash" ? (
-            <span className="absolute left-2 top-2 rounded bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">
+            <span className="absolute left-2 top-2 rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">
               Flash
             </span>
           ) : null}
         </div>
 
         <div
-          className={`flex min-w-0 flex-1 flex-col gap-3 p-4 ${isGrid ? "" : "sm:p-5"}`}
+          className={`flex min-w-0 flex-1 flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 ${isGrid ? "" : ""}`}
         >
-          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
-            <h3
-              className={`font-semibold uppercase leading-snug tracking-wide text-foreground ${isGrid ? "text-sm" : "text-base"}`}
-            >
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-lg font-medium leading-snug text-foreground">
               {item.name}
             </h3>
-            <p className={`shrink-0 font-bold text-primary ${isGrid ? "text-base" : "text-lg"}`}>
-              {formatMoney(item.priceCents)}
-            </p>
-          </div>
-
-          <p
-            className={`leading-relaxed text-muted-foreground ${isGrid ? "line-clamp-3 text-xs" : "text-sm"}`}
-          >
-            {item.description}
-          </p>
-
-          <div className="rounded-md border border-border bg-muted/40 px-3 py-2">
-            <p className="text-xs font-semibold uppercase text-primary">Included with meal</p>
-            <ul className="mt-1.5 flex flex-wrap gap-1.5">
-              {(item.includedComponentIds ?? []).map((id) => (
-                <li
-                  key={id}
-                  className="rounded border border-primary/20 bg-white px-2 py-0.5 text-xs font-medium text-foreground"
-                >
-                  {mealComponentLabel(id)}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {variant === "weekly" && substitutions.length > 0 ? (
-            <div className="rounded-md border border-primary/25 bg-brand-blue-light/40 px-3 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                Swap options at checkout
+            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
+            {includes.length > 0 ? (
+              <p className="mt-2 inline-flex rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                Includes: {includes.join(", ")}
               </p>
-              <ul className={`mt-2 grid gap-1 ${isGrid ? "grid-cols-1" : "sm:grid-cols-2"}`}>
-                {substitutions.map((opt) => (
-                  <li
-                    key={opt}
-                    className="text-xs text-foreground before:mr-1 before:text-primary before:content-['•']"
-                  >
-                    {opt}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="text-xs font-medium text-muted-foreground">
-              Flash item. Served as listed, no substitutions.
-            </p>
-          )}
+            ) : variant === "flash" ? (
+              <p className="mt-2 text-xs text-muted-foreground">Served as listed · no substitutions</p>
+            ) : null}
+          </div>
 
-          {item.tags?.length ? (
-            <div className="flex flex-wrap gap-1.5">
-              {item.tags.map((t) => (
-                <span
-                  key={t}
-                  className="rounded border border-primary/20 bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase text-primary"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          <ButtonLink href={`/order?dish=${item.id}`} size="sm" className="mt-auto w-full">
-            Order this dish
-          </ButtonLink>
+          <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-2">
+            <p className="text-lg font-semibold text-primary">{formatMoney(item.priceCents)}</p>
+            <ButtonLink
+              href={`/order?dish=${item.id}`}
+              size="sm"
+              className="rounded-lg px-3"
+            >
+              + Add
+            </ButtonLink>
+          </div>
         </div>
       </div>
     </article>

@@ -13,6 +13,8 @@ import {
 import { enrichMenuItem } from "@/lib/menu-defaults";
 import { DEFAULT_INCLUDED_IDS, mealComponentLabel } from "@/lib/meal-components";
 import { MealComponentPickerField } from "@/components/meal-component-picker-field";
+import { MealPhotoEditor } from "@/components/admin/meal-photo-editor";
+import { MealPhoto } from "@/components/meal-photo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -172,9 +174,10 @@ export default function AdminMenuPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <p className="max-w-3xl text-sm text-muted-foreground">
-        Menus are now table-based. Use <strong>View</strong>, <strong>Edit</strong>, and{" "}
-        <strong>Delete</strong> for each row. Edit opens a field modal where included/swap
-        options can be multi-selected.
+        Edit each dish to set an approved photo — pick from your library, regenerate, or upload.
+        Saved photos show on the customer menu and are used in broadcast flyers. Deploy Storage
+        rules once (<code className="rounded bg-muted px-1">npm run firebase:storage</code>) so
+        the library folder works.
       </p>
 
       <div className="flex flex-wrap gap-3">
@@ -202,21 +205,20 @@ export default function AdminMenuPage() {
         />
       ) : null}
 
-      <Card className="border-border/80">
-        <CardHeader className="border-b border-border/60 bg-primary/10">
+      <Card className="border-border/80 shadow-none">
+        <CardHeader className="border-b border-border/60">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <CardTitle>Weekly tiffin</CardTitle>
+              <CardTitle className="font-display text-lg font-medium">Weekly menu</CardTitle>
               <CardDescription>{weeklyMenu.length} dishes</CardDescription>
             </div>
             <Button
               type="button"
-              variant="outline"
               size="sm"
               onClick={addWeeklyRow}
               disabled={weeklyMenu.length >= WEEKLY_MENU_MAX_ITEMS}
             >
-              + Add weekly dish
+              + Add dish
             </Button>
           </div>
         </CardHeader>
@@ -224,7 +226,8 @@ export default function AdminMenuPage() {
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-primary/10">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-16">Photo</TableHead>
                   <TableHead>Dish</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Included</TableHead>
@@ -235,6 +238,16 @@ export default function AdminMenuPage() {
               <TableBody>
                 {weeklyMenu.map((row) => (
                   <TableRow key={row.id}>
+                    <TableCell>
+                      <div className="relative h-12 w-12 overflow-hidden rounded-lg bg-muted">
+                        <MealPhoto
+                          imagePrompt={row.imagePrompt}
+                          seedKey={row.id}
+                          imageUrl={row.imageUrl}
+                          alt={row.name}
+                        />
+                      </div>
+                    </TableCell>
                     <TableCell className="max-w-[260px] whitespace-normal">
                       <p className="font-medium">{row.name || "Untitled dish"}</p>
                       <p className="text-xs text-muted-foreground">{row.description || "—"}</p>
@@ -283,11 +296,11 @@ export default function AdminMenuPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-border/80">
-        <CardHeader className="border-b border-border/60 bg-primary/10">
+      <Card className="border-border/80 shadow-none">
+        <CardHeader className="border-b border-border/60">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <CardTitle>Flash add-ons</CardTitle>
+              <CardTitle className="font-display text-lg font-medium">Flash menu</CardTitle>
               <CardDescription>{flashMenu.length} items</CardDescription>
             </div>
             <Button
@@ -305,7 +318,8 @@ export default function AdminMenuPage() {
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-primary/10">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-16">Photo</TableHead>
                   <TableHead>Item</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Description</TableHead>
@@ -315,6 +329,16 @@ export default function AdminMenuPage() {
               <TableBody>
                 {flashMenu.map((row) => (
                   <TableRow key={row.id}>
+                    <TableCell>
+                      <div className="relative h-12 w-12 overflow-hidden rounded-lg bg-muted">
+                        <MealPhoto
+                          imagePrompt={row.imagePrompt}
+                          seedKey={row.id}
+                          imageUrl={row.imageUrl}
+                          alt={row.name}
+                        />
+                      </div>
+                    </TableCell>
                     <TableCell className="font-medium">{row.name || "Untitled flash item"}</TableCell>
                     <TableCell>${(row.priceCents / 100).toFixed(2)}</TableCell>
                     <TableCell className="max-w-[340px] whitespace-normal text-xs">
@@ -423,6 +447,20 @@ export default function AdminMenuPage() {
                   }
                   className={fieldClass}
                   placeholder="Description"
+                />
+
+                <MealPhotoEditor
+                  menuItemId={draft.id}
+                  dishName={draft.name}
+                  imagePrompt={draft.imagePrompt}
+                  imageUrl={draft.imageUrl}
+                  readOnly={modal.mode === "view"}
+                  onPromptChange={(prompt) =>
+                    setDraft((p) => (p ? { ...p, imagePrompt: prompt } : p))
+                  }
+                  onApproved={({ imageUrl, storagePath }) =>
+                    setDraft((p) => (p ? { ...p, imageUrl, storagePath } : p))
+                  }
                 />
 
                 {modal.kind === "weekly" ? (

@@ -84,7 +84,7 @@ export function SubstitutePicker({ item, value, onChange }: SubstitutePickerProp
             value={value === SUBSTITUTE_OTHER ? "" : value}
             onChange={(e) => onChange(e.target.value)}
             rows={2}
-            placeholder="e.g. brown rice, rotla, 3pc mani…"
+            placeholder="e.g. brown rice, paratha, 3pc mani…"
             className="mt-1.5 w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground outline-none ring-ring/50 focus:ring-2 focus:ring-primary/30"
           />
         </div>

@@ -42,6 +42,8 @@ export type MenuItem = {
   name: string;
   description: string;
   priceCents: number;
+  /** Optional “was” price for flash specials (strikethrough on flyers) */
+  compareAtCents?: number;
   tags?: string[];
   /** Prompt for generated food photo */
   imagePrompt: string;
@@ -68,13 +70,32 @@ export type ZoneCity = {
   placeId?: string;
 };
 
+export type ZoneCoverageMode = "cities" | "radius" | "polygon";
+
+export type LatLngPoint = {
+  lat: number;
+  lng: number;
+};
+
 export type DeliveryZone = {
   id: string;
   label: string;
   deliveryDay: string;
   deliveryFeeCents: number;
+  /** Free delivery when order subtotal is at or above this (optional) */
+  freeDeliveryOverCents?: number;
   /** Cities matched from checkout address for auto zone assignment */
   cities: ZoneCity[];
+  /** Zone-level pause — when false, no cities on this route match */
+  enabled?: boolean;
+  /** Map / list accent color */
+  color?: string;
+  coverageMode?: ZoneCoverageMode;
+  /** For radius coverage */
+  center?: LatLngPoint;
+  radiusKm?: number;
+  /** For custom polygon coverage */
+  polygon?: LatLngPoint[];
 };
 
 export type PaymentMethod = "stripe" | "door";

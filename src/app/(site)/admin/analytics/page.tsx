@@ -32,29 +32,34 @@ import { Button } from "@/components/ui/button";
 
 function CountTable({ title, rows }: { title: string; rows: { label: string; count: number }[] }) {
   return (
-    <Card className="border-border/80">
-      <CardHeader className="border-b border-border/60 bg-primary/10 py-3">
-        <CardTitle className="text-sm font-bold">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Item</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r, i) => (
-              <TableRow key={`${r.label}-${i}`} className={i % 2 ? "bg-muted/15" : ""}>
-                <TableCell className="text-sm">{r.label || "—"}</TableCell>
-                <TableCell className="text-right text-sm font-medium">{r.count}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <div className="ct-admin-card overflow-hidden">
+      <div className="border-b border-border/70 px-5 py-3">
+        <h3 className="font-display text-base font-medium">{title}</h3>
+      </div>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <th className="px-5 py-2.5 font-semibold">Item</th>
+            <th className="px-5 py-2.5 text-right font-semibold">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={`${r.label}-${i}`} className="border-b border-border/40 last:border-0">
+              <td className="px-5 py-2.5">{r.label || "—"}</td>
+              <td className="px-5 py-2.5 text-right font-medium">{r.count}</td>
+            </tr>
+          ))}
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={2} className="px-5 py-8 text-center text-muted-foreground">
+                No data yet
+              </td>
+            </tr>
+          ) : null}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -114,9 +119,9 @@ export default function AdminAnalyticsPage() {
         </div>
       ) : null}
 
-      <Card className="border-border/80 ring-2 ring-primary/20">
-        <CardHeader className="border-b border-border/60 bg-primary/10">
-          <CardTitle className="text-sm font-bold">This week&apos;s orders</CardTitle>
+      <Card className="border-border/80 shadow-none">
+        <CardHeader className="border-b border-border/60">
+          <CardTitle className="font-display text-lg font-medium">This week&apos;s orders</CardTitle>
           <CardDescription>
             One row per meal line — scan down the list for kitchen prep.
           </CardDescription>
@@ -168,9 +173,9 @@ export default function AdminAnalyticsPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-border/80">
-        <CardHeader className="border-b border-border/60 bg-primary/10">
-          <CardTitle className="text-sm font-bold">Meals by dish</CardTitle>
+      <Card className="border-border/80 shadow-none">
+        <CardHeader className="border-b border-border/60">
+          <CardTitle className="font-display text-lg font-medium">Meals by dish</CardTitle>
           <CardDescription>
             How many of each dish to prep this week. Substitutions show in their own column.
           </CardDescription>

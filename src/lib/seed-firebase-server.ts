@@ -1,6 +1,6 @@
 import type { MenuItem, Order } from "@/lib/types";
 import { enrichMenuItems } from "@/lib/menu-defaults";
-import { pollinationsMealImageUrl } from "@/lib/meal-image";
+import { generateMealImageWithGemini, pollinationsMealImageUrl } from "@/lib/meal-image";
 import { SEED_FLASH_MENU, SEED_ORDERS, SEED_WEEKLY_MENU } from "@/lib/seed-data";
 import { getAdminAuth, getAdminBucket, getAdminDb } from "@/lib/firebase-admin";
 
@@ -26,13 +26,23 @@ async function uploadMealPhoto(item: MenuItem): Promise<MenuItem> {
   const path = `menu/meals/${item.id}.jpg`;
   const file = bucket.file(path);
 
-  const upstream = pollinationsMealImageUrl(item.imagePrompt, item.id);
-  const res = await fetch(upstream, { signal: AbortSignal.timeout(60_000) });
-  if (!res.ok) return item;
+  let buffer: Buffer | null = null;
+  let contentType = "image/jpeg";
 
-  const buffer = Buffer.from(await res.arrayBuffer());
+  const gemini = await generateMealImageWithGemini(item.imagePrompt);
+  if (gemini) {
+    buffer = gemini.bytes;
+    contentType = gemini.contentType;
+  } else {
+    const upstream = pollinationsMealImageUrl(item.imagePrompt, item.id);
+    const res = await fetch(upstream, { signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) return item;
+    buffer = Buffer.from(await res.arrayBuffer());
+    contentType = res.headers.get("content-type") ?? "image/jpeg";
+  }
+
   await file.save(buffer, {
-    metadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000" },
+    metadata: { contentType, cacheControl: "public, max-age=31536000" },
   });
 
   const [imageUrl] = await file.getSignedUrl({

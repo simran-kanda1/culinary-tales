@@ -75,33 +75,31 @@ export default function AdminAccountsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        One row per customer account. Open an account to see each order, what they still owe,
-        and record money received (pay-at-door). The account outstanding total updates
-        automatically.
+        One row per customer. Open an account to record pay-at-door payments.
       </p>
 
-      <div className="grid gap-4 rounded-lg border border-border bg-white p-4 sm:grid-cols-3">
-        <div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="ct-admin-card p-4">
           <p className="text-xs font-semibold uppercase text-muted-foreground">
             Total outstanding
           </p>
-          <p className="mt-1 text-2xl font-bold text-amber-900">
+          <p className="mt-1 font-display text-2xl font-medium text-amber-900">
             {formatMoney(totalOutstanding)}
           </p>
         </div>
-        <div>
+        <div className="ct-admin-card p-4">
           <p className="text-xs font-semibold uppercase text-muted-foreground">
             Accounts with balance
           </p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{accountsWithBalance}</p>
+          <p className="mt-1 font-display text-2xl font-medium">{accountsWithBalance}</p>
         </div>
-        <div>
+        <div className="ct-admin-card p-4">
           <p className="text-xs font-semibold uppercase text-muted-foreground">
             Customer accounts
           </p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{accounts.length}</p>
+          <p className="mt-1 font-display text-2xl font-medium">{accounts.length}</p>
         </div>
       </div>
 

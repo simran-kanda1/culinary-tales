@@ -20,7 +20,6 @@ const GROUP_BY_LABEL: Record<string, MealComponent["group"]> = {
   rice: "rice",
   "brown rice": "rice",
   naan: "bread",
-  rotla: "bread",
   paratha: "bread",
   bread: "bread",
   mani: "mani",
@@ -76,7 +75,6 @@ export function parseIncludedSidesText(text: string): string[] {
   if (/\bbrown\s*rice\b/.test(lower) && !found.includes("brown_rice")) {
     found.push(customizationId("brown rice"));
   }
-  if (/\broti\b|\brotla\b/.test(lower)) found.push("rotla");
   if (/\bparatha\b/.test(lower)) found.push("paratha");
   return found.length ? found : [...DEFAULT_INCLUDED_IDS];
 }

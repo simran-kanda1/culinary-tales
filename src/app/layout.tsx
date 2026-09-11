@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Caveat, DM_Sans, Playfair_Display } from "next/font/google";
 import { AuthProvider } from "@/context/auth-provider";
 import { AppStateProvider } from "@/context/app-state";
 import "./globals.css";
 
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -22,8 +34,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full scroll-smooth antialiased`}>
-      <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${playfair.variable} ${caveat.variable} h-full scroll-smooth antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <AuthProvider>
           <AppStateProvider>{children}</AppStateProvider>
         </AuthProvider>

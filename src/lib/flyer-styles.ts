@@ -11,44 +11,49 @@ export type FlyerStyle = {
   dishText: string;
   borderRadius: number;
   cardBorder: string;
+  /** dark = navy last-call look */
+  tone: "light" | "dark";
 };
 
 export const FLYER_STYLES: FlyerStyle[] = [
   {
     id: "classic",
-    label: "Classic blue",
-    description: "Original Culinary Tales flyer — soft cream background, blue banner.",
-    brandBlue: "#4a6fa5",
-    accentRed: "#c44b4b",
-    bg: "#f4f2ee",
+    label: "Cream weekly",
+    description: "Cream weekly flyer with circular dish photos and ORDER NOW strip.",
+    brandBlue: "#002b5b",
+    accentRed: "#c45c4a",
+    bg: "#faf8f4",
     bannerText: "#ffffff",
-    dishText: "#4a6fa5",
-    borderRadius: 0,
-    cardBorder: "transparent",
+    dishText: "#002b5b",
+    borderRadius: 999,
+    cardBorder: "#e8e4dc",
+    tone: "light",
   },
   {
     id: "modern",
-    label: "Modern clean",
-    description: "White cards on light grey — crisp and minimal for Instagram.",
-    brandBlue: "#2c5282",
-    accentRed: "#e53e3e",
-    bg: "#f7fafc",
+    label: "Flash specials",
+    description: "Friday flash specials with square thumbs and strikethrough prices.",
+    brandBlue: "#002b5b",
+    accentRed: "#c45c4a",
+    bg: "#f7f5f1",
     bannerText: "#ffffff",
-    dishText: "#2d3748",
+    dishText: "#1a2332",
     borderRadius: 16,
     cardBorder: "#e2e8f0",
+    tone: "light",
   },
   {
     id: "bold",
-    label: "Bold warm",
-    description: "Warm terracotta accents — stands out in group chats.",
-    brandBlue: "#9b4d32",
-    accentRed: "#c05621",
-    bg: "#faf6f2",
-    bannerText: "#fff8f0",
-    dishText: "#7b341e",
-    borderRadius: 12,
-    cardBorder: "#e8d5c4",
+    label: "Last call navy",
+    description: "Deep navy last-call reminder with hero photo and ORDER BY CTA.",
+    brandBlue: "#002b5b",
+    accentRed: "#f0e6d8",
+    bg: "#002b5b",
+    bannerText: "#faf8f4",
+    dishText: "#ffffff",
+    borderRadius: 20,
+    cardBorder: "rgba(255,255,255,0.2)",
+    tone: "dark",
   },
 ];
 

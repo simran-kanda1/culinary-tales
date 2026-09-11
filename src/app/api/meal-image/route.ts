@@ -1,10 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pollinationsMealImageUrl } from "@/lib/meal-image";
+import {
+  generateMealImageWithGemini,
+  isGeminiImageConfigured,
+  pollinationsMealImageUrl,
+  stockMealImageUrl,
+} from "@/lib/meal-image";
 
 export const runtime = "nodejs";
+export const maxDuration = 90;
 
 const CACHE = new Map<string, { bytes: ArrayBuffer; contentType: string; at: number }>();
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24;
+
+async function fetchImageBytes(
+  url: string,
+  timeoutMs: number,
+): Promise<{ bytes: ArrayBuffer; contentType: string } | null> {
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: "image/*" },
+      signal: AbortSignal.timeout(timeoutMs),
+      redirect: "follow",
+    });
+    if (!res.ok) return null;
+    const contentType = res.headers.get("content-type") ?? "image/jpeg";
+    if (!contentType.startsWith("image/")) return null;
+    const bytes = await res.arrayBuffer();
+    if (bytes.byteLength < 1000) return null;
+    return { bytes, contentType };
+  } catch {
+    return null;
+  }
+}
 
 export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") ?? "meal";
@@ -12,45 +39,69 @@ export async function GET(request: NextRequest) {
   const cacheKey = `${id}:${prompt.slice(0, 120)}`;
 
   const hit = CACHE.get(cacheKey);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+  const force = request.nextUrl.searchParams.get("force") === "1";
+  if (!force && hit && Date.now() - hit.at < CACHE_TTL_MS) {
     return new NextResponse(hit.bytes, {
       headers: {
         "Content-Type": hit.contentType,
         "Cache-Control": "public, max-age=86400, immutable",
+        "X-Meal-Image-Source": "cache",
       },
     });
   }
 
-  const upstream = pollinationsMealImageUrl(prompt, id);
-  try {
-    const res = await fetch(upstream, {
-      headers: { Accept: "image/*" },
-      signal: AbortSignal.timeout(45_000),
-    });
-    if (!res.ok) {
-      return placeholderSvg(id);
+  // Prefer Gemini when configured, but don't hang the page forever.
+  if (isGeminiImageConfigured()) {
+    try {
+      const gemini = await Promise.race([
+        generateMealImageWithGemini(prompt),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000)),
+      ]);
+      if (gemini) {
+        const bytes = gemini.bytes.buffer.slice(
+          gemini.bytes.byteOffset,
+          gemini.bytes.byteOffset + gemini.bytes.byteLength,
+        ) as ArrayBuffer;
+        CACHE.set(cacheKey, { bytes, contentType: gemini.contentType, at: Date.now() });
+        return new NextResponse(bytes, {
+          headers: {
+            "Content-Type": gemini.contentType,
+            "Cache-Control": "public, max-age=86400, immutable",
+            "X-Meal-Image-Source": "gemini",
+          },
+        });
+      }
+    } catch {
+      /* fall through */
     }
-    const bytes = await res.arrayBuffer();
-    const contentType = res.headers.get("content-type") ?? "image/jpeg";
-    CACHE.set(cacheKey, { bytes, contentType, at: Date.now() });
-    return new NextResponse(bytes, {
+  }
+
+  const pollinations = await fetchImageBytes(pollinationsMealImageUrl(prompt, id), 10_000);
+  if (pollinations) {
+    CACHE.set(cacheKey, { ...pollinations, at: Date.now() });
+    return new NextResponse(pollinations.bytes, {
       headers: {
-        "Content-Type": contentType,
+        "Content-Type": pollinations.contentType,
         "Cache-Control": "public, max-age=86400, immutable",
+        "X-Meal-Image-Source": "pollinations",
       },
     });
-  } catch {
-    return placeholderSvg(id);
   }
-}
 
-function placeholderSvg(id: string) {
-  const hue = id.split("").reduce((s, c) => s + c.charCodeAt(0), 0) % 360;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="896" height="640" viewBox="0 0 896 640">
-    <rect fill="hsl(${hue},35%,92%)" width="896" height="640"/>
-    <text x="448" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" fill="hsl(${hue},30%,35%)">Culinary Tales</text>
-  </svg>`;
-  return new NextResponse(svg, {
-    headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=300" },
-  });
+  // Reliable stock photo fallback (never return the text SVG placeholder)
+  const stockUrl = stockMealImageUrl(id, prompt);
+  const stock = await fetchImageBytes(stockUrl, 8_000);
+  if (stock) {
+    CACHE.set(cacheKey, { ...stock, at: Date.now() });
+    return new NextResponse(stock.bytes, {
+      headers: {
+        "Content-Type": stock.contentType,
+        "Cache-Control": "public, max-age=86400, immutable",
+        "X-Meal-Image-Source": "stock",
+      },
+    });
+  }
+
+  // Last resort: redirect to a local static food photo
+  return NextResponse.redirect(new URL("/hero-tiffin.jpg", request.url));
 }

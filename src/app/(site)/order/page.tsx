@@ -29,7 +29,8 @@ import {
   serviceAreaMessage,
   type DeliveryAddressFields,
 } from "@/lib/delivery-address";
-import { computeOrderTotals } from "@/lib/order-totals";
+import { computeOrderTotals, deliveryFeeForZone } from "@/lib/order-totals";
+import { resolveZoneForCity } from "@/lib/delivery-zones";
 
 type CartEntry = {
   qty: number;
@@ -65,6 +66,7 @@ function OrderPageContent() {
     saveDeliveryAddress,
     removeSavedDeliveryAddress,
     hydrated,
+    deliveryZones,
   } = useAppState();
   const [cart, setCart] = useState<Cart>({});
   const [addModal, setAddModal] = useState<AddModalState | null>(null);
@@ -78,6 +80,7 @@ function OrderPageContent() {
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [handledDishParam, setHandledDishParam] = useState<string | null>(null);
+  const [draftLoaded, setDraftLoaded] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -147,6 +150,49 @@ function OrderPageContent() {
   };
 
   useEffect(() => {
+    if (!hydrated || draftLoaded) return;
+    const draftToken = searchParams.get("draft");
+    if (!draftToken) return;
+
+    (async () => {
+      try {
+        const res = await fetch(`/api/order-draft?token=${encodeURIComponent(draftToken)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          setMessage(data.error ?? "Could not load your WhatsApp order.");
+          return;
+        }
+        const nextCart: Cart = {};
+        for (const line of data.lines ?? []) {
+          nextCart[line.menuItemId] = {
+            qty: line.quantity,
+            sideChoice: line.sideChoice ?? "naan_and_rice",
+            substituteDetail: line.substituteDetail ?? "",
+          };
+        }
+        setCart(nextCart);
+        if (data.paymentMethod) setPaymentMethod(data.paymentMethod);
+        if (data.notes) setNotes(data.notes);
+        if (data.deliveryAddress) {
+          setDeliveryAddress(data.deliveryAddress);
+          setAddressFields((prev) => ({
+            ...prev,
+            line1: data.deliveryAddress.split(",")[0]?.trim() ?? prev.line1,
+            city: data.deliveryCity ?? prev.city,
+            province: data.deliveryProvince ?? prev.province,
+            country: data.deliveryCountry ?? prev.country,
+          }));
+        }
+        setMessage("Your WhatsApp selections are loaded — review and place your order.");
+      } catch {
+        setMessage("Could not load your WhatsApp order draft.");
+      } finally {
+        setDraftLoaded(true);
+      }
+    })();
+  }, [hydrated, searchParams, draftLoaded]);
+
+  useEffect(() => {
     if (!hydrated) return;
     const dishId = searchParams.get("dish");
     if (!dishId || dishId === handledDishParam) return;
@@ -186,10 +232,15 @@ function OrderPageContent() {
     return sum;
   }, [cart, catalog]);
 
-  const totals = useMemo(
-    () => computeOrderTotals(subtotalCents, Math.round((user?.balanceOwed ?? 0) * 100)),
-    [subtotalCents, user?.balanceOwed],
-  );
+  const totals = useMemo(() => {
+    const zone = resolveZoneForCity(addressFields.city, deliveryZones);
+    const fee = deliveryFeeForZone(zone, subtotalCents);
+    return computeOrderTotals(
+      subtotalCents,
+      Math.round((user?.balanceOwed ?? 0) * 100),
+      fee,
+    );
+  }, [subtotalCents, user?.balanceOwed, addressFields.city, deliveryZones]);
   const totalCents = totals.totalCents;
   const meetsMinimum = totalMeals >= MIN_MEALS_PER_ORDER;
   const cartHasWeekly = Object.entries(cart).some(
@@ -524,21 +575,22 @@ function OrderPageContent() {
                   <p className="mt-1.5 text-sm leading-relaxed text-amber-900">
                     Pay-at-door orders are held until we review and approve them. You won&apos;t be
                     charged until your order is confirmed.
-                    {saturdayOrder ? (
-                      <>
-                        {" "}
-                        Saturday flash orders are reviewed before prep — online payments on
-                        Saturdays are processed automatically.
-                      </>
-                    ) : null}
                   </p>
                 </div>
               ) : (
                 <p className="mt-2 text-[11px] text-muted-foreground">
-                  Stripe is not configured yet. Card payments will be available soon and process
-                  automatically once enabled.
+                  Stripe checkout is coming soon. Card payments will
+                  process automatically once enabled.
                 </p>
               )}
+              {saturdayOrder ? (
+                <div className="mt-3 rounded-lg border border-primary/30 bg-brand-blue-light/50 px-3 py-2.5 text-xs leading-relaxed text-foreground">
+                  <span className="font-semibold">Saturday orders:</span>{" "}
+                  {doorNeedsApproval
+                    ? "Pay-at-door flash orders need admin approval before prep — you won’t be charged until approved. Online payments process automatically."
+                    : "Online payments process automatically. Only pay-at-door orders need admin approval before prep."}
+                </div>
+              ) : null}
             </div>
             <div>
               <label htmlFor="notes" className="text-[11px] font-semibold uppercase text-muted-foreground">

@@ -77,15 +77,33 @@ export function AccountOrdersClient() {
             <span className="font-semibold text-foreground">
               {formatMoney(Math.round(user.balanceOwed * 100))}
             </span>{" "}
-            will be added to your next Stripe payment (current order + balance).
+            will be added to your next online payment once Stripe is live (current order + balance).
           </p>
         </div>
       ) : null}
 
       {placedId ? (
         <div className="mt-6 rounded-lg border border-primary/25 bg-brand-blue-light/40 px-4 py-3 text-sm text-foreground">
-          Order <span className="font-mono font-semibold text-primary">{placedId}</span>{" "}
-          placed successfully.
+          {(() => {
+            const justPlaced = myOrders.find((o) => o.id === placedId);
+            const awaiting =
+              justPlaced?.paymentMethod === "door" &&
+              (justPlaced.status === "pending_approval" ||
+                justPlaced.doorApprovalStatus === "pending");
+            return awaiting ? (
+              <>
+                Order{" "}
+                <span className="font-mono font-semibold text-primary">{placedId}</span> submitted
+                for admin approval. You won&apos;t be charged until it&apos;s confirmed.
+              </>
+            ) : (
+              <>
+                Order{" "}
+                <span className="font-mono font-semibold text-primary">{placedId}</span> placed
+                successfully.
+              </>
+            );
+          })()}
         </div>
       ) : null}
 

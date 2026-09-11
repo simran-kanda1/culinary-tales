@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "firebase:rules": "firebase deploy --only firestore:rules",
+    "firebase:indexes": "firebase deploy --only firestore:indexes",
     "firebase:storage": "firebase deploy --only storage"
   },
   "dependencies": {

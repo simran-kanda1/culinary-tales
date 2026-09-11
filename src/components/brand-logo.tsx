@@ -5,21 +5,35 @@ type BrandLogoProps = {
   className?: string;
   showSub?: boolean;
   href?: string;
+  inverted?: boolean;
 };
 
-export function BrandLogo({ className, showSub = true, href = "/" }: BrandLogoProps) {
+export function BrandLogo({
+  className,
+  showSub = true,
+  href = "/",
+  inverted = false,
+}: BrandLogoProps) {
   const inner = (
-    <div className={cn("flex items-center gap-3", className)}>
+    <div className={cn("leading-tight", className)}>
       <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-sm"
-        aria-hidden
+        className={cn(
+          "ct-brand-wordmark block",
+          inverted ? "text-white" : "text-foreground",
+        )}
       >
-        CT
+        culinary tales
       </span>
-      <div className="leading-tight">
-        <span className="ct-brand-wordmark block">culinary tales</span>
-        {showSub ? <span className="ct-brand-sub mt-0.5 block">&amp; catering</span> : null}
-      </div>
+      {showSub ? (
+        <span
+          className={cn(
+            "ct-brand-sub mt-1 block",
+            inverted ? "text-white/70" : "text-primary",
+          )}
+        >
+          &amp; catering
+        </span>
+      ) : null}
     </div>
   );
 

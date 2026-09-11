@@ -7,6 +7,22 @@
         { "fieldPath": "customerId", "order": "ASCENDING" },
         { "fieldPath": "orderedAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "messagingMessages",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "contactId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "whatsappOrderDrafts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "contactId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

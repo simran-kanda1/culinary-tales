@@ -23,7 +23,7 @@ import { DEFAULT_DELIVERY_ZONES, normalizeDeliveryZones } from "@/lib/delivery-z
 import { resolveZoneForCity } from "@/lib/delivery-zones";
 import { isServiceableRegion, serviceAreaMessage } from "@/lib/delivery-address";
 import { enrichMenuItems } from "@/lib/menu-defaults";
-import { computeOrderTotals } from "@/lib/order-totals";
+import { computeOrderTotals, deliveryFeeForZone } from "@/lib/order-totals";
 import {
   SEED_FLASH_MENU,
   SEED_ORDERS,
@@ -703,7 +703,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           : "",
       ].filter(Boolean);
       const notesJoined = noteParts.length ? noteParts.join(" ") : undefined;
-      const totals = computeOrderTotals(built.subtotalCents, overdueCents);
+      const zoneFee = deliveryFeeForZone(zone, built.subtotalCents);
+      const totals = computeOrderTotals(built.subtotalCents, overdueCents, zoneFee);
 
       const order: Order = {
         id: uid("ord"),
@@ -745,6 +746,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const recordDoorPayment = useCallback(
     async (orderId: string, additionalPaidCents: number) => {
+      if (!user || (user.role !== "admin" && user.role !== "driver")) {
+        return { ok: false, message: "Not authorized to record payments." };
+      }
       const order = persisted.orders.find((o) => o.id === orderId);
       if (!order) return { ok: false, message: "Order not found." };
       if (order.paymentMethod !== "door") {
@@ -755,6 +759,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           ok: false,
           message: "This pay-at-door order is still awaiting admin approval.",
         };
+      }
+      if (user.role === "driver") {
+        const onRoute = ordersForDriver(
+          persisted.orders,
+          persisted.deliveryZones,
+          user,
+        ).some((o) => o.id === orderId);
+        if (!onRoute) {
+          return { ok: false, message: "This stop is not on your route." };
+        }
       }
 
       const existing = orderAmountPaidCents(order);
@@ -767,7 +781,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         amountPaidCents: paid,
         doorMarkedPaid: fullyPaid,
         paidAt: new Date().toISOString(),
-        ...(fullyPaid ? { status: "delivered" as const } : {}),
+        ...(fullyPaid
+          ? {
+              status: "delivered" as const,
+              allItemsDroppedOff: true,
+              deliveryConfirmedAt: new Date().toISOString(),
+              deliveryConfirmedBy: user.id,
+            }
+          : {}),
       };
 
       const nextOrders = persisted.orders.map((o) =>
@@ -807,7 +828,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           : `Collected $${(added / 100).toFixed(2)} — $${(stillDue / 100).toFixed(2)} still owed on this order.`,
       };
     },
-    [persisted.orders, useFirebase],
+    [persisted.orders, persisted.deliveryZones, user, useFirebase],
   );
 
   const reviewDoorOrder = useCallback(

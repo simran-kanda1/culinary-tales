@@ -29,7 +29,7 @@ export const SIDE_CHOICE_OPTIONS: {
 ];
 
 function hasBread(ids: string[]): boolean {
-  return ids.some((id) => ["naan", "rotla", "paratha", "bread"].includes(id));
+  return ids.some((id) => ["naan", "paratha", "bread"].includes(id));
 }
 
 function hasRice(ids: string[]): boolean {
